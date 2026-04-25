@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BRAND Seguridad - Sistema Profesional de Turnos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8edf2 0%, #dce3ec 100%);
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0a2e38, #0f3e4c);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 24px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+
+        /* Panel de estado - Títulos mejorados */
+        .estado-panel {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .estado-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+            width: 280px;
+        }
+
+        .estado-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .estado-card-header {
+            padding: 20px 0px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .estado-card-header.diurno {
+            background: linear-gradient(135deg, #dde746, #dde746);
+            border-bottom: 3px solid #dde746;
+        }
+
+        .estado-card-header.nocturno {
+            background: linear-gradient(135deg, #4977a5, #4977a5);
+            border-bottom: 3px solid #4977a5;
+        }
+
+        .estado-card-header.descanso {
+            background: linear-gradient(135deg, #35ce70, #35ce70);
+            border-bottom: 3px solid #35ce70;
+        }
+
+        .estado-card-header .titulo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .estado-card-header .titulo span:first-child {
+            font-size: 1.5rem;
+        }
+
+        .estado-card-header .contador {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        .estado-card-body {
+            padding: 0px 0px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: #f8f9fc;
+        }
+
+        .estado-card-body.open {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .vigilante-mini {
+            padding: 8px 12px;
+            margin: 6px 0;
+            background: white;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            border-left: 3px solid;
+        }
+
+        .vigilante-mini.diurno {
+            border-left-color: #f39c12;
+        }
+
+        .vigilante-mini.nocturno {
+            border-left-color: #2c3e50;
+        }
+
+        .vigilante-mini.descanso {
+            border-left-color: #7f8c8d;
+        }
+
+        /* Tarjetas de acción */
+        .acciones-panel {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 1px;
+            flex-wrap: wrap;
+        }
+
+        .accion-card {
+            background: white;
+            border-radius: 20px;
+            padding: 10px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+            width: 180px;
+        }
+
+        .accion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+            background: linear-gradient(135deg, #fff, #f8f9fc);
+        }
+
+        .accion-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .accion-card h3 {
+            font-size: 1rem;
+            color: #1e2f3a;
+            margin-bottom: 6px;
+        }
+
+        /* Tabla de puestos */
+        .puestos-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: #1e2f3a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .puestos-table-container {
+            background: white;
+            border-radius: 20px;
+            overflow: auto;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .puestos-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .puestos-table th {
+            background: #1a4a5f;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .puestos-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e6ed;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .puestos-table tr:hover td {
+            background: #f0f4f8;
+        }
+
+        .tipo-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .tipo-777 {
+            background: #ffd966;
+            color: #5c4300;
+        }
+
+        .tipo-1515 {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        .btn-icon:hover {
+            background: #e0e6ed;
+        }
+
+        .estado-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .estado-activo {
+            background: #2c6e49;
+            color: white;
+        }
+
+        .estado-pausado {
+            background: #e67e22;
+            color: white;
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 40px auto;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.25s;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content.large {
+            max-width: 1200px;
+            width: 95%;
+        }
+
+        .modal-content.xlarge {
+            max-width: 1400px;
+            width: 98%;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #0a2e38, #0f3e4c);
+            color: white;
+            border-radius: 28px 28px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            padding: 18px 25px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            border-top: 1px solid #e0e6ed;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e6ed;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 12px 12px 0 0;
+            font-weight: 600;
+            color: #6c7a89;
+        }
+
+        .tab.active {
+            background: #0f3e4c;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-card {
+            background: #f0f4f8;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            width: 120px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 6px;
+            color: #1e2f3a;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #2c6e49;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1f5538;
+        }
+
+        .btn-secondary {
+            background: #3a6b8f;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #b23c1c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #e67e22;
+            color: white;
+        }
+
+        .btn-outline {
+            background: #eef2f7;
+            color: #1e4663;
+            border: 1px solid #cbd5e0;
+        }
+
+        .tabla-datos {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla-datos th {
+            background: #1a4a5f;
+            color: white;
+            padding: 10px;
+            font-size: 0.8rem;
+        }
+
+        .tabla-datos td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e6ed;
+            font-size: 0.75rem;
+        }
+
+        .turno-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.7rem;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .turno-D {
+            background: #fac832;
+            color: #000000;
+        }
+
+        .turno-N {
+            background: #a0c4f3;
+            color: #030303;
+        }
+
+        .turno-X {
+            background: #63f0a0;
+            color: #000000;
+        }
+
+        .turno-P {
+            background: #f5b7b1;
+            color: #922b21;
+        }
+
+        .turno-INC {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .turno-VAC {
+            background: #82e0aa;
+            color: #1e6b3e;
+        }
+
+        .turno-vacio {
+            background: #e0e6ed;
+            color: #95a5a6;
+        }
+
+        .calendario-scroll {
+            overflow-x: auto;
+            max-height: 70vh;
+        }
+
+        .calendario-horizontal {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: #e0e6ed;
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: max-content;
+        }
+
+        .cal-row {
+            display: flex;
+            background: white;
+        }
+
+        .cal-row-header {
+            background: #1a4a5f;
+            color: white;
+        }
+
+        .cal-cell {
+            flex-shrink: 0;
+            width: 45px;
+            padding: 6px 2px;
+            text-align: center;
+            font-size: 0.7rem;
+            border-right: 1px solid #e0e6ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cal-cell:last-child {
+            border-right: none;
+        }
+
+        .cal-cell-header {
+            font-weight: bold;
+            background: #1a4a5f;
+            color: white;
+        }
+
+        .cal-row:not(.cal-row-header) .cal-cell:first-child {
+            background: #f8f9fc;
+            font-weight: 600;
+            justify-content: flex-start;
+            padding-left: 8px;
+            width: 200px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+        }
+
+        .leyenda {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e6ed;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        /* ESTILOS PARA IMPRESIÓN - Solo calendario a color */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .modal-content.xlarge,
+            .modal-content.xlarge * {
+                visibility: visible;
+            }
+
+            .modal-content.xlarge {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: auto;
+                margin: 0;
+                padding: 0;
+                border-radius: 0;
+                box-shadow: none;
+                background: white;
+                overflow: visible;
+            }
+
+            .modal-header,
+            .modal-footer,
+            .calendario-toolbar,
+            .btn-mes,
+            .btn-primary,
+            .leyenda,
+            .close {
+                display: none !important;
+            }
+
+            .calendario-scroll {
+                overflow: visible;
+                max-height: none;
+            }
+
+            .calendario-horizontal {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .cal-row {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .turno-D {
+                background: #fac832 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-N {
+                background: #a0c4f3 !important;
+                color: #030303 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-X {
+                background: #63f0a0 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-P {
+                background: #f5b7b1 !important;
+                color: #922b21 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-INC {
+                background: #e74c3c !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-VAC {
+                background: #82e0aa !important;
+                color: #1e6b3e !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .turno-vacio {
+                background: #e0e6ed !important;
+                color: #95a5a6 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .cal-cell-header {
+                background: #1a4a5f !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ VIGILANCIA Y SEGURIDAD PRIVADA BRAND</h1>
+            <p>Sistema profesional de gestión de turnos</p>
+        </div>
+
+        <div class="estado-panel">
+            <div class="estado-card" onclick="toggleEstado('diurno')">
+                <div class="estado-card-header diurno">
+                    <div class="titulo"><span>🌞</span> TURNO DIURNO</div>
+                    <div class="contador" id="contDiurno">0</div>
+                </div>
+                <div class="estado-card-body" id="bodyDiurno"></div>
+            </div>
+            <div class="estado-card" onclick="toggleEstado('nocturno')">
+                <div class="estado-card-header nocturno">
+                    <div class="titulo"><span>🌙</span> TURNO NOCTURNO</div>
+                    <div class="contador" id="contNocturno">0</div>
+                </div>
+                <div class="estado-card-body" id="bodyNocturno"></div>
+            </div>
+            <div class="estado-card" onclick="toggleEstado('descanso')">
+                <div class="estado-card-header descanso">
+                    <div class="titulo"><span>😴</span> DESCANSO</div>
+                    <div class="contador" id="contDescanso">0</div>
+                </div>
+                <div class="estado-card-body" id="bodyDescanso"></div>
+            </div>
+        </div>
+
+        <div class="acciones-panel">
+            <div class="accion-card" onclick="abrirModal('modalVigilante')">
+                <div class="accion-icon">👮</div>
+                <h3>Registrar Vigilante</h3>
+                <p>Datos personales • Contacto</p>
+            </div>
+            <div class="accion-card" onclick="abrirModal('modalPuesto777')">
+                <div class="accion-icon">🏢</div>
+                <h3>Registrar Puesto 7×7×7</h3>
+                <p>3 vigilantes • Ciclo 21 días</p>
+            </div>
+            <div class="accion-card" onclick="abrirModal('modalPuesto1515')">
+                <div class="accion-icon">🌙</div>
+                <h3>Registrar Puesto 15×15</h3>
+                <p>2 vigilantes • Ciclo 30 días</p>
+            </div>
+            <div class="accion-card" onclick="abrirModalTodosVigilantes()">
+                <div class="accion-icon">📋</div>
+                <h3>Todos los Vigilantes</h3>
+                <p>Ver todos los guardas de todos los puestos</p>
+            </div>
+            <div class="accion-card" onclick="abrirModalCalendarioGeneral()">
+                <div class="accion-icon">📅</div>
+                <h3>Calendario General</h3>
+                <p>Programación de todos los guardas</p>
+            </div>
+            <div class="accion-card" onclick="abrirModalImportExport()">
+                <div class="accion-icon">📦</div>
+                <h3>Importar / Exportar</h3>
+                <p>Respaldar o restaurar datos</p>
+            </div>
+        </div>
+
+        <div class="puestos-section">
+            <div class="section-title"><span>🏢</span> Puestos de Vigilancia</div>
+            <div class="puestos-table-container">
+                <table class="puestos-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Vigilantes</th>
+                            <th>Estado</th>
+                            <th>Inicio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPuestosBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALES -->
+    <div id="modalPuesto777" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏢 Nuevo Puesto 7×7×7</h2><span class="close" onclick="cerrarModal('modalPuesto777')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>Cliente</label><input type="text" id="cliente777"
+                        placeholder="Ej: Centro Comercial"></div>
+                <div class="form-group"><label>Nombre del puesto</label><input type="text" id="nombrePuesto777"
+                        placeholder="Ej: Acceso Principal"></div>
+                <div class="form-group"><label>Fecha inicio ciclo</label><input type="date" id="fechaInicio777"></div>
+                <div class="form-group"><label>Asignar vigilantes (opcional)</label><select id="vigilantes777" multiple
+                        size="4"></select><small>Ctrl+clic para seleccionar (puede dejar vacío)</small></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalPuesto777')">Cancelar</button><button class="btn btn-primary"
+                    onclick="guardarPuesto('777')">Guardar</button></div>
+        </div>
+    </div>
+
+    <div id="modalPuesto1515" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🌙 Nuevo Puesto 15×15</h2><span class="close"
+                    onclick="cerrarModal('modalPuesto1515')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>Cliente</label><input type="text" id="cliente1515"></div>
+                <div class="form-group"><label>Nombre del puesto</label><input type="text" id="nombrePuesto1515"></div>
+                <div class="form-group"><label>Fecha inicio ciclo</label><input type="date" id="fechaInicio1515"></div>
+                <div class="form-group"><label>Asignar vigilantes (opcional)</label><select id="vigilantes1515" multiple
+                        size="3"></select><small>Ctrl+clic para seleccionar (puede dejar vacío)</small></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalPuesto1515')">Cancelar</button><button class="btn btn-primary"
+                    onclick="guardarPuesto('1515')">Guardar</button></div>
+        </div>
+    </div>
+
+    <div id="modalVigilante" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👮 Registro de Vigilante</h2><span class="close"
+                    onclick="cerrarModal('modalVigilante')">&times;</span>
+            </div>
+            <div class="modal-body"><input type="hidden" id="vigilanteIdEdit">
+                <div class="form-group"><label>Nombre completo *</label><input type="text" id="vigNombre"></div>
+                <div class="form-group"><label>Cédula *</label><input type="text" id="vigCedula"></div>
+                <div class="form-group"><label>Dirección</label><input type="text" id="vigDireccion"></div>
+                <div class="form-group"><label>Celular</label><input type="text" id="vigCelular"></div>
+                <div class="form-group"><label>EPS</label><input type="text" id="vigEps"></div>
+                <div class="form-group"><label>ARL</label><input type="text" id="vigArl"></div>
+                <div class="form-group"><label>Tipo sangre</label><input type="text" id="vigSangre"></div>
+                <div class="form-group"><label>Contacto emergencia - Nombre</label><input type="text"
+                        id="vigContactoNombre"></div>
+                <div class="form-group"><label>Contacto emergencia - Teléfono</label><input type="text"
+                        id="vigContactoTel"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalVigilante')">Cancelar</button><button class="btn btn-primary"
+                    onclick="guardarVigilante()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div id="modalDetallePuesto" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="modalPuestoTitle">Detalle Puesto</h2><span class="close"
+                    onclick="cerrarModal('modalDetallePuesto')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <div class="tab active" onclick="cambiarTab(0)">📋 Información</div>
+                    <div class="tab" onclick="cambiarTab(1)">👥 Vigilantes</div>
+                    <div class="tab" onclick="cambiarTab(2)">📅 Calendario</div>
+                </div>
+                <div id="tab0" class="tab-content active"></div>
+                <div id="tab1" class="tab-content"></div>
+                <div id="tab2" class="tab-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="btnPausarPuesto">⏸ Pausar Servicio</button>
+                <button class="btn btn-danger" id="btnEliminarPuesto">🗑 Eliminar Puesto</button>
+                <button class="btn btn-outline" onclick="cerrarModal('modalDetallePuesto')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDetalleVigilante" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalVigilanteTitle">Detalle Vigilante</h2><span class="close"
+                    onclick="cerrarModal('modalDetalleVigilante')">&times;</span>
+            </div>
+            <div class="modal-body" id="modalVigilanteBody"></div>
+            <div class="modal-footer"><button class="btn btn-danger" id="btnEliminarVigilante">🗑 Eliminar
+                    Vigilante</button><button class="btn btn-outline"
+                    onclick="cerrarModal('modalDetalleVigilante')">Cerrar</button></div>
+        </div>
+    </div>
+
+    <div id="modalEditarTurno" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Turno</h2><span class="close" onclick="cerrarModal('modalEditarTurno')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="turnoInfo" style="margin-bottom: 15px; background:#f0f4f8; padding:12px; border-radius:16px;">
+                </p>
+                <div class="form-group"><label>Nuevo estado</label><select id="nuevoTurno">
+                        <option value="D">Día (D)</option>
+                        <option value="N">Noche (N)</option>
+                        <option value="X">Descanso (X)</option>
+                        <option value="P">Permiso (P)</option>
+                        <option value="INC">Incapacidad (INC)</option>
+                        <option value="VAC">Vacaciones (VAC)</option>
+                        <option value="SIN">⚪ SIN SERVICIO (blanco)</option>
+                    </select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalEditarTurno')">Cancelar</button><button class="btn btn-primary"
+                    onclick="guardarEdicionTurno()">Guardar</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORTAR/EXPORTAR -->
+    <div id="modalImportExport" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 Importar / Exportar Datos</h2><span class="close"
+                    onclick="cerrarModal('modalImportExport')">&times;</span>
+            </div>
+            <div class="modal-body" style="text-align:center; padding:30px;">
+                <p style="margin-bottom:25px;">¿Qué acción desea realizar?</p>
+                <div style="display:flex; gap:20px; justify-content:center;"><button class="btn btn-primary"
+                        onclick="exportarDatos()">📤 Exportar Datos</button><button class="btn btn-secondary"
+                        onclick="importarDatos()">📥 Importar Datos</button></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalImportExport')">Cerrar</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL TODOS LOS VIGILANTES -->
+    <div id="modalTodosVigilantes" class="modal">
+        <div class="modal-content xlarge">
+            <div class="modal-header">
+                <h2>📋 Todos los Vigilantes de Todos los Puestos</h2><span class="close"
+                    onclick="cerrarModal('modalTodosVigilantes')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="calendario-scroll">
+                    <table class="tabla-datos" id="tablaTodosVigilantes" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Vigilante</th>
+                                <th>Cédula</th>
+                                <th>Puesto</th>
+                                <th>Cliente</th>
+                                <th>Turno Hoy</th>
+                                <th>Teléfono</th>
+                                <th>EPS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="todosVigilantesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalTodosVigilantes')">Cerrar</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL CALENDARIO GENERAL -->
+    <div id="modalCalendarioGeneral" class="modal">
+        <div class="modal-content xlarge">
+            <div class="modal-header">
+                <h2>📅 Calendario General - Todos los Vigilantes</h2><span class="close"
+                    onclick="cerrarModal('modalCalendarioGeneral')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="calendario-toolbar"
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                    <div><button class="btn-mes" onclick="cambiarMesGeneralModal(-1)">◀ Mes anterior</button><span
+                            class="mes-actual" id="mesActualGeneralModal">Abril 2026</span><button class="btn-mes"
+                            onclick="cambiarMesGeneralModal(1)">Mes siguiente ▶</button></div><button
+                        class="btn-primary" onclick="imprimirCalendario()">🖨️ Imprimir / Exportar PDF</button>
+                </div>
+                <div class="calendario-scroll" id="calendarioGeneralModal"></div>
+                <div class="leyenda"><span><span class="turno-badge turno-D">D</span> Día</span><span><span
+                            class="turno-badge turno-N">N</span> Noche</span><span><span
+                            class="turno-badge turno-X">X</span> Descanso</span><span><span
+                            class="turno-badge turno-P">P</span> Permiso</span><span><span
+                            class="turno-badge turno-INC">INC</span> Incapacidad</span><span><span
+                            class="turno-badge turno-VAC">VAC</span> Vacaciones</span><span><span
+                            class="turno-badge turno-vacio">⚪</span> Sin Servicio</span><span>💡 Clic en turno =
+                        editar</span></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline"
+                    onclick="cerrarModal('modalCalendarioGeneral')">Cerrar</button></div>
+        </div>
+    </div>
+
+    <script>
+        // DATOS
+        let vigilantes = [];
+        let puestos = [];
+        let excepcionesTurnos = {};
+        let fechaActualGeneral = new Date();
+        let turnoEditando = null;
+        let puestoActual = null;
+        let activeTab = 0;
+        let puestosEliminados = [];
+
+        function formatFecha(fecha) { return fecha.toISOString().split('T')[0]; }
+        function addDays(fecha, dias) { let r = new Date(fecha); r.setDate(r.getDate() + dias); return r; }
+        function diffDays(f1, f2) { return Math.floor((new Date(f1).setHours(0, 0, 0, 0) - new Date(f2).setHours(0, 0, 0, 0)) / 86400000); }
+
+        function getTurnoOriginal(puesto, fecha, guardaIndex) {
+            if (puesto.estado === 'pausado' || puesto.estado === 'eliminado') return 'SIN';
+            const startDate = new Date(puesto.fechaInicio);
+            if (fecha < startDate) return 'SIN';
+            const dias = diffDays(fecha, startDate);
+            if (puesto.tipo === '777') {
+                const fase = (dias + (guardaIndex * 7)) % 21;
+                if (fase < 7) return 'D';
+                else if (fase < 14) return 'N';
+                else return 'X';
+            } else {
+                const fase = (dias + (guardaIndex * 15)) % 30;
+                return fase < 15 ? 'N' : 'X';
+            }
+        }
+
+        function getTurno(puesto, fecha, guardaId, guardaIndex) {
+            const key = `${puesto.id}_${formatFecha(fecha)}_${guardaId}`;
+            if (excepcionesTurnos[key]) return excepcionesTurnos[key];
+            return getTurnoOriginal(puesto, fecha, guardaIndex);
+        }
+
+        function getNombreGuarda(puesto, index) {
+            if (puesto.guardas && puesto.guardas[index]) {
+                const vig = vigilantes.find(v => v.id === puesto.guardas[index]);
+                return vig ? vig.nombre : `Guardia ${index + 1} (sin asignar)`;
+            }
+            return `Asignar Guardia ${index + 1}`;
+        }
+
+        function vigilanteEnPuestos(guardaId) { return puestos.some(p => p.guardas && p.guardas.includes(guardaId) && p.estado !== 'eliminado'); }
+        function getPuestoDeVigilante(guardaId) { for (let p of puestos) { if (p.guardas && p.guardas.includes(guardaId) && p.estado !== 'eliminado') return p; } return null; }
+
+        function validarVigilanteNoAsignado(guardaId, puestoIdExcluir = null) {
+            for (let p of puestos) {
+                if (p.id !== puestoIdExcluir && p.guardas && p.guardas.includes(guardaId) && p.estado !== 'eliminado') {
+                    const vigilante = vigilantes.find(v => v.id === guardaId);
+                    alert(`❌ El vigilante ${vigilante?.nombre} ya está asignado al puesto "${p.nombre}". No puede estar en dos puestos.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function actualizarTablaPuestos() {
+            const tbody = document.getElementById('tablaPuestosBody');
+            const puestosActivos = puestos.filter(p => p.estado !== 'eliminado');
+            if (puestosActivos.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay puestos registrados</td></tr>'; }
+            else {
+                tbody.innerHTML = puestosActivos.map(p => `
+                <tr onclick="abrirModalPuesto('${p.id}')" style="cursor:pointer;">
+                    <td><strong>${p.nombre}</strong></td>
+                    <td>${p.cliente}</td>
+                    <td><span class="tipo-tag tipo-${p.tipo}">${p.tipo === '777' ? '7×7×7' : '15×15'}</span></td>
+                    <td>${p.guardas && p.guardas.length > 0 ? p.guardas.map(gId => { const v = vigilantes.find(vig => vig.id === gId); return `<span class="guarda-mini-tag">${v ? v.nombre.split(' ')[0] : '?'}</span>`; }).join('') : '<span style="color:#999;">Sin asignar</span>'}</td>
+                    <td><span class="estado-badge ${p.estado === 'pausado' ? 'estado-pausado' : 'estado-activo'}">${p.estado === 'pausado' ? '⏸ PAUSADO' : '✓ ACTIVO'}</span></td>
+                    <td>${p.fechaInicio}</td>
+                    <td><button class="btn-icon" onclick="event.stopPropagation(); verCalendarioPuesto('${p.id}')">📅</button></td>
+                  </tr>
+            `).join('');
+            }
+        }
+
+        function cargarTodosVigilantesModal() {
+            const tbody = document.getElementById('todosVigilantesBody');
+            const hoy = new Date();
+            const lista = [];
+            for (let puesto of puestos) {
+                if (puesto.estado === 'eliminado') continue;
+                const numGuardas = puesto.tipo === '777' ? 3 : 2;
+                for (let i = 0; i < numGuardas; i++) {
+                    const gId = puesto.guardas && puesto.guardas[i] ? puesto.guardas[i] : null;
+                    const vigilante = gId ? vigilantes.find(v => v.id === gId) : null;
+                    const turno = gId ? getTurno(puesto, hoy, gId, i) : 'SIN';
+                    lista.push({
+                        nombre: vigilante ? vigilante.nombre : `Guardia ${i + 1} (sin asignar)`,
+                        cedula: vigilante ? vigilante.cedula : '-',
+                        puesto: puesto.nombre,
+                        cliente: puesto.cliente,
+                        turno: turno,
+                        celular: vigilante ? vigilante.celular || '-' : '-',
+                        eps: vigilante ? vigilante.eps || '-' : '-'
+                    });
+                }
+            }
+            if (lista.length === 0) { tbody.innerHTML = '<td><td colspan="7" class="empty-state">No hay vigilantes asignados a puestos</td></tr>'; }
+            else {
+                tbody.innerHTML = lista.map(item => `
+                <tr>
+                    <td><strong>${item.nombre}</strong></td>
+                    <td>${item.cedula}</td>
+                    <td>${item.puesto}</td>
+                    <td>${item.cliente}</td>
+                    <td><span class="turno-badge turno-${item.turno === 'SIN' ? 'vacio' : item.turno}">${item.turno === 'SIN' ? '⚪' : item.turno}</span></td>
+                    <td>${item.celular}</td>
+                    <td>${item.eps}</td>
+                 </tr>
+            `).join('');
+            }
+        }
+
+        function cargarCalendarioGeneralModal() {
+            const year = fechaActualGeneral.getFullYear();
+            const month = fechaActualGeneral.getMonth();
+            const lastDay = new Date(year, month + 1, 0);
+            const diasMes = [];
+            for (let d = 1; d <= lastDay.getDate(); d++) diasMes.push(new Date(year, month, d));
+
+            const todosItems = [];
+            for (let puesto of puestos) {
+                if (puesto.estado === 'eliminado') continue;
+                const numGuardas = puesto.tipo === '777' ? 3 : 2;
+                for (let i = 0; i < numGuardas; i++) {
+                    const gId = puesto.guardas && puesto.guardas[i] ? puesto.guardas[i] : null;
+                    const nombre = gId ? (vigilantes.find(v => v.id === gId)?.nombre || `Guardia ${i + 1}`) : `Guardia ${i + 1} (sin asignar)`;
+                    todosItems.push({ id: gId || `temp_${puesto.id}_${i}`, nombre, puesto, idx: i, esTemporal: !gId });
+                }
+            }
+
+            if (todosItems.length === 0) { document.getElementById('calendarioGeneralModal').innerHTML = '<div class="empty-state">No hay puestos activos</div>'; return; }
+
+            let html = '<div class="calendario-horizontal"><div class="cal-row cal-row-header"><div class="cal-cell cal-cell-header" style="width: 200px;">Vigilante / Puesto</div>';
+            for (let dia of diasMes) html += `<div class="cal-cell cal-cell-header">${dia.getDate()}</div>`;
+            html += '</div>';
+
+            for (let item of todosItems) {
+                html += '<div class="cal-row"><div class="cal-cell" style="width: 200px; justify-content: flex-start;">👤 ' + item.nombre + '<br><small style="font-size:0.6rem;">' + item.puesto.nombre + '</small></div>';
+                for (let dia of diasMes) {
+                    let turno = 'SIN';
+                    if (!item.esTemporal) {
+                        turno = getTurno(item.puesto, dia, item.id, item.idx);
+                    }
+                    html += `<div class="cal-cell" style="cursor: pointer;" onclick="abrirEditarTurnoGeneral('${item.puesto.id}','${formatFecha(dia)}','${item.id}',${item.idx})">
+                                <span class="turno-badge turno-${turno === 'SIN' ? 'vacio' : turno}">${turno === 'SIN' ? '⚪' : turno}</span>
+                            </div>`;
+                }
+                html += '</div>';
+            }
+            html += '</div>';
+            document.getElementById('calendarioGeneralModal').innerHTML = html;
+            const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('mesActualGeneralModal').innerHTML = `${meses[month]} ${year}`;
+        }
+
+        function cambiarMesGeneralModal(delta) { fechaActualGeneral = new Date(fechaActualGeneral.getFullYear(), fechaActualGeneral.getMonth() + delta, 1); cargarCalendarioGeneralModal(); }
+        function imprimirCalendario() { window.print(); }
+
+        function abrirEditarTurnoGeneral(puestoId, fecha, guardaId, guardaIndex) {
+            const puesto = puestos.find(p => p.id === puestoId);
+            const guarda = vigilantes.find(v => v.id === guardaId);
+            const turnoActual = guarda ? getTurno(puesto, new Date(fecha), guardaId, guardaIndex) : 'SIN';
+            turnoEditando = { puestoId, fecha, guardaId, guardaIndex, turnoActual };
+            document.getElementById('turnoInfo').innerHTML = `<strong>Vigilante:</strong> ${guarda?.nombre || `Guardia ${guardaIndex + 1}`}<br><strong>Puesto:</strong> ${puesto?.nombre}<br><strong>Fecha:</strong> ${fecha}<br><strong>Turno actual:</strong> ${turnoActual === 'SIN' ? '⚪ Sin servicio' : turnoActual}`;
+            document.getElementById('nuevoTurno').value = turnoActual === 'SIN' ? 'SIN' : (turnoActual || 'D');
+            cerrarModal('modalCalendarioGeneral');
+            abrirModal('modalEditarTurno');
+        }
+
+        function guardarEdicionTurno() {
+            const nuevo = document.getElementById('nuevoTurno').value;
+            if (nuevo === 'SIN') {
+                const key = `${turnoEditando.puestoId}_${turnoEditando.fecha}_${turnoEditando.guardaId}`;
+                excepcionesTurnos[key] = 'SIN';
+            } else {
+                const key = `${turnoEditando.puestoId}_${turnoEditando.fecha}_${turnoEditando.guardaId}`;
+                if (excepcionesTurnos[key]) delete excepcionesTurnos[key];
+                excepcionesTurnos[key] = nuevo;
+            }
+            guardarEnLocalStorage();
+            actualizarTablaPuestos();
+            cargarTodosVigilantesModal();
+            cargarCalendarioGeneralModal();
+            actualizarPanelEstado();
+            cerrarModal('modalEditarTurno');
+            abrirModal('modalCalendarioGeneral');
+        }
+
+        function verCalendarioPuesto(puestoId) {
+            cerrarModal('modalDetallePuesto');
+            abrirModalCalendarioGeneral();
+            setTimeout(() => {
+                const puesto = puestos.find(p => p.id === puestoId);
+                if (!puesto) return;
+                const year = fechaActualGeneral.getFullYear();
+                const month = fechaActualGeneral.getMonth();
+                const lastDay = new Date(year, month + 1, 0);
+                const diasMes = [];
+                for (let d = 1; d <= lastDay.getDate(); d++) diasMes.push(new Date(year, month, d));
+                const numGuardas = puesto.tipo === '777' ? 3 : 2;
+                const items = [];
+                for (let i = 0; i < numGuardas; i++) {
+                    const gId = puesto.guardas && puesto.guardas[i] ? puesto.guardas[i] : null;
+                    const nombre = gId ? (vigilantes.find(v => v.id === gId)?.nombre || `Guardia ${i + 1}`) : `Guardia ${i + 1} (sin asignar)`;
+                    items.push({ id: gId || `temp_${puesto.id}_${i}`, nombre, puesto, idx: i, esTemporal: !gId });
+                }
+                let html = '<div class="calendario-horizontal"><div class="cal-row cal-row-header"><div class="cal-cell cal-cell-header" style="width: 200px;">Vigilante</div>';
+                for (let dia of diasMes) html += `<div class="cal-cell cal-cell-header">${dia.getDate()}</div>`;
+                html += '</div>';
+                for (let item of items) {
+                    html += '<div class="cal-row"><div class="cal-cell" style="width: 200px; justify-content: flex-start;">👤 ' + item.nombre + '</div>';
+                    for (let dia of diasMes) {
+                        let turno = 'SIN';
+                        if (!item.esTemporal) turno = getTurno(item.puesto, dia, item.id, item.idx);
+                        html += `<div class="cal-cell" style="cursor: pointer;" onclick="abrirEditarTurnoGeneral('${item.puesto.id}','${formatFecha(dia)}','${item.id}',${item.idx})"><span class="turno-badge turno-${turno === 'SIN' ? 'vacio' : turno}">${turno === 'SIN' ? '⚪' : turno}</span></div>`;
+                    }
+                    html += '</div>';
+                }
+                html += '</div>';
+                document.getElementById('calendarioGeneralModal').innerHTML = html;
+            }, 100);
+        }
+
+        function cambiarTab(index) {
+            activeTab = index;
+            document.querySelectorAll('.tab').forEach((t, i) => { if (i === index) t.classList.add('active'); else t.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach((c, i) => { if (i === index) c.classList.add('active'); else c.classList.remove('active'); });
+            if (index === 2 && puestoActual) {
+                document.getElementById('tab2').innerHTML = `<div style="text-align:center; padding:20px;"><button class="btn btn-primary" onclick="verCalendarioPuesto('${puestoActual.id}'); cerrarModal('modalDetallePuesto');">📅 Ver Calendario del Puesto</button></div>`;
+            }
+        }
+
+        function abrirModalPuesto(puestoId) {
+            puestoActual = puestos.find(p => p.id === puestoId);
+            if (!puestoActual) return;
+            const numGuardas = puestoActual.tipo === '777' ? 3 : 2;
+            const guardasDetalle = [];
+            for (let i = 0; i < numGuardas; i++) {
+                const gId = puestoActual.guardas && puestoActual.guardas[i] ? puestoActual.guardas[i] : null;
+                const v = gId ? vigilantes.find(vig => vig.id === gId) : null;
+                guardasDetalle.push({ id: gId, nombre: v ? v.nombre : `Asignar Guardia ${i + 1}`, cedula: v ? v.cedula : '---', index: i });
+            }
+            document.getElementById('tab0').innerHTML = `<div class="info-card"><div class="info-row"><div class="info-label">🏢 Cliente:</div><div class="info-value">${puestoActual.cliente}</div></div>
+            <div class="info-row"><div class="info-label">📛 Puesto:</div><div class="info-value">${puestoActual.nombre}</div></div>
+            <div class="info-row"><div class="info-label">🔄 Tipo:</div><div class="info-value">${puestoActual.tipo === '777' ? '7×7×7 (3 vigilantes)' : '15×15 Nocturno (2 vigilantes)'}</div></div>
+            <div class="info-row"><div class="info-label">📅 Inicio ciclo:</div><div class="info-value">${puestoActual.fechaInicio}</div></div>
+            <div class="info-row"><div class="info-label">⏸ Estado:</div><div class="info-value"><span class="estado-badge ${puestoActual.estado === 'pausado' ? 'estado-pausado' : 'estado-activo'}">${puestoActual.estado === 'pausado' ? 'PAUSADO' : 'ACTIVO'}</span></div></div></div>`;
+
+            document.getElementById('tab1').innerHTML = `<div id="listaGuardasPuesto">${guardasDetalle.map(g => `<div class="guarda-list-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8f9fc; border-radius:12px; margin:6px 0;"><span><strong>${g.nombre}</strong> (CC: ${g.cedula})</span><div><button class="btn-outline" style="padding:4px 12px; margin:0 3px;" onclick="asignarGuardaPuesto('${puestoActual.id}',${g.index})">👤 Asignar</button><button class="btn-danger" style="padding:4px 12px;" onclick="eliminarGuardaPuesto('${puestoActual.id}',${g.index})">🗑</button></div></div>`).join('')}</div>`;
+            document.getElementById('tab2').innerHTML = `<div style="text-align:center; padding:20px;"><button class="btn btn-primary" onclick="verCalendarioPuesto('${puestoActual.id}'); cerrarModal('modalDetallePuesto');">📅 Ver Calendario del Puesto</button></div>`;
+            document.getElementById('modalPuestoTitle').innerHTML = `📋 ${puestoActual.nombre}`;
+
+            const btnPausar = document.getElementById('btnPausarPuesto');
+            btnPausar.innerHTML = puestoActual.estado === 'pausado' ? '▶ Reanudar Servicio' : '⏸ Pausar Servicio';
+            btnPausar.onclick = () => togglePausarPuesto(puestoActual.id);
+            document.getElementById('btnEliminarPuesto').onclick = () => { if (confirm('¿Eliminar este puesto? Se guardará en historial')) eliminarPuesto(puestoActual.id); };
+            cambiarTab(activeTab);
+            abrirModal('modalDetallePuesto');
+        }
+
+        function togglePausarPuesto(puestoId) {
+            const puesto = puestos.find(p => p.id === puestoId);
+            if (puesto) {
+                puesto.estado = puesto.estado === 'pausado' ? 'activo' : 'pausado';
+                guardarEnLocalStorage();
+                actualizarTablaPuestos();
+                cargarTodosVigilantesModal();
+                cargarCalendarioGeneralModal();
+                actualizarPanelEstado();
+                abrirModalPuesto(puestoId);
+            }
+        }
+
+        function eliminarPuesto(puestoId) {
+            const puesto = puestos.find(p => p.id === puestoId);
+            if (puesto) {
+                const puestoEliminado = { ...puesto, estado: 'eliminado', fechaEliminacion: new Date().toISOString() };
+                puestosEliminados.push(puestoEliminado);
+                puestos = puestos.filter(p => p.id !== puestoId);
+                guardarEnLocalStorage();
+                actualizarTablaPuestos();
+                cargarTodosVigilantesModal();
+                cargarCalendarioGeneralModal();
+                actualizarPanelEstado();
+                cerrarModal('modalDetallePuesto');
+            }
+        }
+
+        function eliminarGuardaPuesto(puestoId, index) {
+            const puesto = puestos.find(p => p.id === puestoId);
+            if (puesto && puesto.guardas && puesto.guardas[index]) {
+                puesto.guardas[index] = null;
+                guardarEnLocalStorage();
+                actualizarTablaPuestos();
+                actualizarPanelEstado();
+                abrirModalPuesto(puestoId);
+                cargarTodosVigilantesModal();
+                cargarCalendarioGeneralModal();
+            }
+        }
+
+        function asignarGuardaPuesto(puestoId, index) {
+            const puesto = puestos.find(p => p.id === puestoId);
+            const disponibles = vigilantes.filter(v => !vigilanteEnPuestos(v.id) || (puesto.guardas && puesto.guardas[index] === v.id));
+            if (disponibles.length === 0) { alert('No hay vigilantes disponibles'); return; }
+            const seleccion = prompt(`Seleccione vigilante para Guardia ${index + 1}:\n${disponibles.map((v, i) => `${i + 1}. ${v.nombre} (${v.cedula})`).join('\n')}`);
+            if (seleccion) {
+                const idx = parseInt(seleccion) - 1;
+                if (disponibles[idx]) {
+                    if (!validarVigilanteNoAsignado(disponibles[idx].id, puesto.id)) return;
+                    if (!puesto.guardas) puesto.guardas = [];
+                    puesto.guardas[index] = disponibles[idx].id;
+                    guardarEnLocalStorage();
+                    actualizarTablaPuestos();
+                    actualizarPanelEstado();
+                    abrirModalPuesto(puestoId);
+                    cargarTodosVigilantesModal();
+                    cargarCalendarioGeneralModal();
+                }
+            }
+        }
+
+        function abrirDetalleVigilante(id) {
+            const vig = vigilantes.find(v => v.id === id);
+            if (!vig) return;
+            const enPuesto = vigilanteEnPuestos(id);
+            const puestoInfo = enPuesto ? getPuestoDeVigilante(id) : null;
+            document.getElementById('modalVigilanteBody').innerHTML = `
+            <div class="info-card"><div class="info-row"><div class="info-label">📛 Nombre:</div><div class="info-value">${vig.nombre}</div></div>
+            <div class="info-row"><div class="info-label">🆔 Cédula:</div><div class="info-value">${vig.cedula}</div></div>
+            <div class="info-row"><div class="info-label">📍 Dirección:</div><div class="info-value">${vig.direccion || '-'}</div></div>
+            <div class="info-row"><div class="info-label">📱 Celular:</div><div class="info-value">${vig.celular || '-'}</div></div>
+            <div class="info-row"><div class="info-label">🏥 EPS:</div><div class="info-value">${vig.eps || '-'}</div></div>
+            <div class="info-row"><div class="info-label">⚠️ ARL:</div><div class="info-value">${vig.arl || '-'}</div></div>
+            <div class="info-row"><div class="info-label">🩸 Tipo sangre:</div><div class="info-value">${vig.tipoSangre || '-'}</div></div>
+            <div class="info-row"><div class="info-label">📞 Contacto:</div><div class="info-value">${vig.contactoEmergencia?.nombre || '-'} - ${vig.contactoEmergencia?.telefono || '-'}</div></div>
+            ${enPuesto ? `<div class="info-row"><div class="info-label">🏢 Puesto actual:</div><div class="info-value">${puestoInfo?.nombre} (${puestoInfo?.cliente})</div></div>` : ''}</div>
+            <div style="text-align:center; padding:10px; border-radius:12px; background:${enPuesto ? '#fdebd0' : '#d5f5e3'}; color:${enPuesto ? '#e67e22' : '#2c6e49'}; font-size:0.8rem;">${enPuesto ? '⚠️ Asignado a un puesto - No se puede eliminar' : '✓ Vigilante libre - Puede ser eliminado'}</div>`;
+            document.getElementById('modalVigilanteTitle').innerHTML = `👮 ${vig.nombre}`;
+            document.getElementById('btnEliminarVigilante').onclick = () => { if (enPuesto) { alert('No se puede eliminar: está asignado a un puesto'); return; } if (confirm(`¿Eliminar a ${vig.nombre}?`)) { vigilantes = vigilantes.filter(v => v.id !== id); guardarEnLocalStorage(); actualizarTablaPuestos(); actualizarPanelEstado(); cerrarModal('modalDetalleVigilante'); cargarTodosVigilantesModal(); cargarCalendarioGeneralModal(); } };
+            abrirModal('modalDetalleVigilante');
+        }
+
+        function actualizarPanelEstado() {
+            const hoy = new Date();
+            let diurnos = [], nocturnos = [], descansos = [];
+            for (let puesto of puestos) {
+                if (puesto.estado === 'eliminado' || puesto.estado === 'pausado') continue;
+                const numGuardas = puesto.tipo === '777' ? 3 : 2;
+                for (let i = 0; i < numGuardas; i++) {
+                    const gId = puesto.guardas && puesto.guardas[i] ? puesto.guardas[i] : null;
+                    if (!gId) continue;
+                    const turno = getTurno(puesto, hoy, gId, i);
+                    const vigilante = vigilantes.find(v => v.id === gId);
+                    const info = { nombre: vigilante?.nombre || '?', puesto: puesto.nombre };
+                    if (turno === 'D') diurnos.push(info);
+                    else if (turno === 'N') nocturnos.push(info);
+                    else if (turno === 'X') descansos.push(info);
+                }
+            }
+            document.getElementById('contDiurno').innerText = diurnos.length;
+            document.getElementById('contNocturno').innerText = nocturnos.length;
+            document.getElementById('contDescanso').innerText = descansos.length;
+            document.getElementById('bodyDiurno').innerHTML = diurnos.map(v => `<div class="vigilante-mini diurno"><span>${v.nombre}</span><span>${v.puesto}</span></div>`).join('') || '<div style="padding:10px;text-align:center;">—</div>';
+            document.getElementById('bodyNocturno').innerHTML = nocturnos.map(v => `<div class="vigilante-mini nocturno"><span>${v.nombre}</span><span>${v.puesto}</span></div>`).join('') || '<div style="padding:10px;text-align:center;">—</div>';
+            document.getElementById('bodyDescanso').innerHTML = descansos.map(v => `<div class="vigilante-mini descanso"><span>${v.nombre}</span><span>${v.puesto}</span></div>`).join('') || '<div style="padding:10px;text-align:center;">—</div>';
+        }
+
+        function guardarPuesto(tipo) {
+            const cliente = document.getElementById(`cliente${tipo}`).value;
+            const nombre = document.getElementById(`nombrePuesto${tipo}`).value;
+            const fechaInicio = document.getElementById(`fechaInicio${tipo}`).value;
+            const selects = document.getElementById(`vigilantes${tipo}`).selectedOptions;
+            const guardas = Array.from(selects).map(opt => opt.value);
+            if (!cliente || !nombre || !fechaInicio) { alert('Complete todos los campos'); return; }
+            for (let gId of guardas) { if (gId && !validarVigilanteNoAsignado(gId, null)) return; }
+            const guardasArray = tipo === '777' ? [null, null, null] : [null, null];
+            for (let i = 0; i < Math.min(guardas.length, guardasArray.length); i++) {
+                if (guardas[i]) guardasArray[i] = guardas[i];
+            }
+            puestos.push({ id: Date.now().toString(), nombre, cliente, tipo, fechaInicio, guardas: guardasArray, estado: 'activo' });
+            guardarEnLocalStorage();
+            actualizarTablaPuestos();
+            actualizarPanelEstado();
+            cargarTodosVigilantesModal();
+            cargarCalendarioGeneralModal();
+            cerrarModal(`modalPuesto${tipo}`);
+            document.getElementById(`cliente${tipo}`).value = '';
+            document.getElementById(`nombrePuesto${tipo}`).value = '';
+            document.getElementById(`fechaInicio${tipo}`).value = '';
+        }
+
+        function guardarVigilante() {
+            const idEdit = document.getElementById('vigilanteIdEdit').value;
+            const nombre = document.getElementById('vigNombre').value, cedula = document.getElementById('vigCedula').value;
+            if (!nombre || !cedula) { alert('Nombre y cédula requeridos'); return; }
+            if (idEdit) {
+                const idx = vigilantes.findIndex(v => v.id === idEdit);
+                if (idx !== -1) vigilantes[idx] = { ...vigilantes[idx], nombre, cedula, direccion: document.getElementById('vigDireccion').value, celular: document.getElementById('vigCelular').value, eps: document.getElementById('vigEps').value, arl: document.getElementById('vigArl').value, tipoSangre: document.getElementById('vigSangre').value, contactoEmergencia: { nombre: document.getElementById('vigContactoNombre').value, telefono: document.getElementById('vigContactoTel').value } };
+            } else {
+                vigilantes.push({ id: Date.now().toString(), nombre, cedula, direccion: document.getElementById('vigDireccion').value, celular: document.getElementById('vigCelular').value, eps: document.getElementById('vigEps').value, arl: document.getElementById('vigArl').value, tipoSangre: document.getElementById('vigSangre').value, contactoEmergencia: { nombre: document.getElementById('vigContactoNombre').value, telefono: document.getElementById('vigContactoTel').value } });
+            }
+            guardarEnLocalStorage();
+            actualizarSelectores();
+            actualizarTablaPuestos();
+            actualizarPanelEstado();
+            cargarTodosVigilantesModal();
+            cargarCalendarioGeneralModal();
+            cerrarModal('modalVigilante');
+            ['vigilanteIdEdit', 'vigNombre', 'vigCedula', 'vigDireccion', 'vigCelular', 'vigEps', 'vigArl', 'vigSangre', 'vigContactoNombre', 'vigContactoTel'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        function actualizarSelectores() {
+            const opts = vigilantes.map(v => `<option value="${v.id}">${v.nombre} (${v.cedula})</option>`).join('');
+            document.getElementById('vigilantes777').innerHTML = opts;
+            document.getElementById('vigilantes1515').innerHTML = opts;
+        }
+
+        function guardarEnLocalStorage() {
+            localStorage.setItem('brandSeguridad', JSON.stringify({ vigilantes, puestos, excepcionesTurnos, puestosEliminados }));
+        }
+
+        function cargarDeLocalStorage() {
+            const datos = localStorage.getItem('brandSeguridad');
+            if (datos) {
+                try {
+                    const parsed = JSON.parse(datos);
+                    vigilantes = parsed.vigilantes || [];
+                    puestos = parsed.puestos || [];
+                    excepcionesTurnos = parsed.excepcionesTurnos || {};
+                    puestosEliminados = parsed.puestosEliminados || [];
+                    actualizarSelectores();
+                    actualizarTablaPuestos();
+                    actualizarPanelEstado();
+                    cargarTodosVigilantesModal();
+                    cargarCalendarioGeneralModal();
+                } catch (e) { }
+            }
+        }
+
+        function exportarDatos() {
+            if (vigilantes.length === 0 && puestos.length === 0) { alert('No hay datos para exportar'); return; }
+            const datos = { vigilantes, puestos, excepcionesTurnos, puestosEliminados };
+            const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `brand_seguridad_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            cerrarModal('modalImportExport');
+        }
+
+        function importarDatos() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const datos = JSON.parse(event.target.result);
+                        vigilantes = datos.vigilantes || [];
+                        puestos = datos.puestos || [];
+                        excepcionesTurnos = datos.excepcionesTurnos || {};
+                        puestosEliminados = datos.puestosEliminados || [];
+                        guardarEnLocalStorage();
+                        actualizarSelectores();
+                        actualizarTablaPuestos();
+                        actualizarPanelEstado();
+                        cargarTodosVigilantesModal();
+                        cargarCalendarioGeneralModal();
+                        alert('Datos importados correctamente');
+                        cerrarModal('modalImportExport');
+                    } catch (e) { alert('Error al importar archivo'); }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function abrirModalTodosVigilantes() { cargarTodosVigilantesModal(); abrirModal('modalTodosVigilantes'); }
+        function abrirModalCalendarioGeneral() { cargarCalendarioGeneralModal(); abrirModal('modalCalendarioGeneral'); }
+        function abrirModalImportExport() { abrirModal('modalImportExport'); }
+        function toggleEstado(tipo) { document.getElementById(`body${tipo.charAt(0).toUpperCase() + tipo.slice(1)}`).classList.toggle('open'); }
+        function abrirModal(id) { document.getElementById(id).style.display = 'block'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); });
+
+        cargarDeLocalStorage();
+        if (vigilantes.length === 0 && puestos.length === 0) { vigilantes = []; puestos = []; }
+        actualizarSelectores();
+        actualizarTablaPuestos();
+        actualizarPanelEstado();
+        cargarTodosVigilantesModal();
+        cargarCalendarioGeneralModal();
+    </script>
+</body>
+
+</html>
